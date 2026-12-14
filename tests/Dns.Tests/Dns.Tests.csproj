@@ -18,7 +18,7 @@
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="SimpleBase" Version="5.6.4" />
-        <PackageReference Include="TUnit" Version="1.87.12" />
+        <PackageReference Include="TUnit" Version="1.90.0" />
     </ItemGroup>
 
     <ItemGroup>
