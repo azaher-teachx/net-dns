@@ -1,5 +1,4 @@
 ﻿using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Makaretu.Dns;
@@ -89,7 +88,11 @@ public sealed class DomainName : IEquatable<DomainName>
     /// <remarks>
     ///   The labels are not parsed; character escaping is not performed.
     /// </remarks>
-    public DomainName(params ReadOnlySpan<string> labels) => _labels.AddRange(labels);
+    public DomainName(params ReadOnlySpan<string> labels)
+    {
+        foreach (var label in labels)
+            _labels.Add(label);
+    }
 
     /// <summary>
     ///   Combine multiple domain names to form one.
@@ -120,20 +123,31 @@ public sealed class DomainName : IEquatable<DomainName>
     /// </remarks>
     public override string ToString()
     {
-        var labels = CollectionsMarshal.AsSpan(_labels);
-        foreach (var label in labels)
+        foreach (var label in _labels)
         {
             if (NeedsEscaping(label))
-                return string.Join(DotChar, _labels.Select(EscapeLabel));
+                return string.Join(DotChar.ToString(), _labels.Select(EscapeLabel));
         }
 
         // Common case, nothing to escape
-        return string.Join(DotChar, labels);
+        return string.Join(DotChar.ToString(), _labels);
     }
 
     // Printable ASCII except '.' and '\' doesn't need escaping, see EscapeLabel
-    private static bool NeedsEscaping(ReadOnlySpan<char> label) =>
-        label.ContainsAnyExceptInRange('!', '~') || label.ContainsAny(DotChar, BackslashChar);
+    private static bool NeedsEscaping(ReadOnlySpan<char> label)
+    {
+#if NETSTANDARD2_0
+        foreach (var c in label)
+        {
+            if (c < '!' || c > '~' || c == DotChar || c == BackslashChar)
+                return true;
+        }
+
+        return false;
+#else
+        return label.ContainsAnyExceptInRange('!', '~') || label.ContainsAny(DotChar, BackslashChar);
+#endif
+    }
 
     private static string EscapeLabel(string label)
     {
@@ -232,7 +246,17 @@ public sealed class DomainName : IEquatable<DomainName>
     ///   The domain name of the parent or <b>null</b> if
     ///   there is no parent; e.g. this is the root.
     /// </returns>
-    public DomainName? Parent() => _labels.Count == 0 ? null : new DomainName(CollectionsMarshal.AsSpan(_labels)[1..]);
+    public DomainName? Parent()
+    {
+        if (_labels.Count == 0)
+            return null;
+
+        var parentLabels = new string[_labels.Count - 1];
+        for (var i = 1; i < _labels.Count; i++)
+            parentLabels[i - 1] = _labels[i];
+
+        return new DomainName(parentLabels);
+    }
 
     private void Parse(ReadOnlySpan<char> name)
     {
@@ -282,7 +306,7 @@ public sealed class DomainName : IEquatable<DomainName>
     {
         // Must match LabelsEqual
         var hash = new HashCode();
-        foreach (var label in CollectionsMarshal.AsSpan(_labels))
+        foreach (var label in _labels)
             hash.Add(label, StringComparer.OrdinalIgnoreCase);
 
         return hash.ToHashCode();

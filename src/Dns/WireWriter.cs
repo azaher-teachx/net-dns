@@ -2,6 +2,9 @@
 using System.Collections;
 using System.Net;
 using System.Text;
+#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
 
 namespace Makaretu.Dns;
 
@@ -214,7 +217,7 @@ public class WireWriter
             return;
         }
 
-        WriteDomainName(new DomainName(name), uncompressed);
+        WriteDomainName(new DomainName(name!), uncompressed);
     }
 
     /// <summary>
@@ -255,9 +258,9 @@ public class WireWriter
         }
 
         var labels = name.Labels;
-        // The qualified name of each remaining part is a slice of the full name, so compression lookups don't allocate
-        var qualifiedName = string.Join('.', labels);
-        var pointers = _pointers.GetAlternateLookup<ReadOnlySpan<char>>();
+        // The qualified name of each remaining part is a slice of the full name.
+        // GetAlternateLookup is not available on netstandard2.0, so use substring keys.
+        var qualifiedName = string.Join(".", labels);
         Span<byte> labelBytes = stackalloc byte[MaxLabelLength];
         var offset = 0;
         foreach (var label in labels)
@@ -268,15 +271,15 @@ public class WireWriter
             var labelLength = Encoding.UTF8.GetBytes(label, labelBytes);
 
             // Check for qualified name already used.
-            var qn = qualifiedName.AsSpan(offset);
-            if (!uncompressed && pointers.TryGetValue(qn, out var pointer))
+            var qn = offset == 0 ? qualifiedName : qualifiedName.Substring(offset);
+            if (!uncompressed && _pointers.TryGetValue(qn, out var pointer))
             {
                 WriteUInt16((ushort)(0xC000 | pointer));
                 return;
             }
 
             if (Position <= MaxPointer)
-                pointers[qn] = Position;
+                _pointers[qn] = Position;
 
             // Add the label
             WriteByteLengthPrefixedBytes(labelBytes[..labelLength]);
@@ -395,7 +398,7 @@ public class WireWriter
     /// </remarks>
     public void WriteDateTime32(DateTime value)
     {
-        var seconds = (value.ToUniversalTime() - DateTimeOffset.UnixEpoch.UtcDateTime).TotalSeconds;
+        var seconds = (value.ToUniversalTime() - DnsTime.UnixEpoch.UtcDateTime).TotalSeconds;
         WriteUInt32(Convert.ToUInt32(seconds));
     }
 
@@ -416,7 +419,7 @@ public class WireWriter
     /// </remarks>
     public void WriteDateTime48(DateTime value)
     {
-        var seconds = (value.ToUniversalTime() - DateTimeOffset.UnixEpoch.UtcDateTime).TotalSeconds;
+        var seconds = (value.ToUniversalTime() - DnsTime.UnixEpoch.UtcDateTime).TotalSeconds;
         WriteUInt48(Convert.ToUInt64(seconds));
     }
 

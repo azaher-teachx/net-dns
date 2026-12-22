@@ -4,6 +4,9 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
 using Microsoft.Extensions.Logging;
+#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
 
 namespace Makaretu.Dns;
 

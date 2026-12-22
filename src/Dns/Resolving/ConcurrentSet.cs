@@ -3,6 +3,9 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Diagnostics;
+#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
 
 namespace Makaretu.Dns.Resolving;

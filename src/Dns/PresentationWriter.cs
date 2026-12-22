@@ -1,5 +1,8 @@
 ﻿using System.Globalization;
 using System.Net;
+#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
 
 namespace Makaretu.Dns;
 
@@ -185,7 +188,11 @@ public class PresentationWriter
         if (value.IsEmpty)
             return;
 
+#if NETSTANDARD2_0
+        WriteString(ConvertSpanExtensions.ToBase64String(value), appendSpace);
+#else
         WriteString(Convert.ToBase64String(value), appendSpace);
+#endif
     }
 
     /// <summary>

@@ -454,7 +454,11 @@ public class Message : DnsObject
     {
         s.WriteLine();
         s.Write(";; ");
+#if NETSTANDARD2_0
+        Shims.TextWriterSpanExtensions.WriteLine(s, title);
+#else
         s.WriteLine(title);
+#endif
         if (records.Count == 0)
             s.WriteLine(";;  (empty)");
         else

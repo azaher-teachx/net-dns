@@ -4,6 +4,9 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 
 using Microsoft.Extensions.Logging;
+#if NETSTANDARD2_0
+using OperatingSystem = Makaretu.Dns.Shims.OperatingSystem;
+#endif
 
 namespace Makaretu.Dns;
 
@@ -66,7 +69,7 @@ public class MulticastService : IMulticastService
     /// <summary>
     ///   Guards <see cref="_session"/>, <see cref="_client"/> changes and the network change handlers.
     /// </summary>
-    private readonly Lock _lock = new();
+    private readonly object _lock = new();
 
     /// <summary>
     ///   The current session. <b>null</b> when the service is not started.
@@ -312,7 +315,12 @@ public class MulticastService : IMulticastService
     /// </exception>
     public async Task Start(CancellationToken cancellationToken)
     {
+#if NETSTANDARD2_0
+        if (_disposed)
+            throw new ObjectDisposedException(nameof(MulticastService));
+#else
         ObjectDisposedException.ThrowIf(_disposed, this);
+#endif
         _maxPacketSize = MaxDatagramSize - PacketOverhead;
 
         var session = new Session(cancellationToken);
@@ -320,7 +328,12 @@ public class MulticastService : IMulticastService
         lock (_lock)
         {
             // Dispose can run between the first check and this lock.
+#if NETSTANDARD2_0
+            if (_disposed)
+                throw new ObjectDisposedException(nameof(MulticastService));
+#else
             ObjectDisposedException.ThrowIf(_disposed, this);
+#endif
 
             EndSession();
             _session = session;
@@ -395,7 +408,7 @@ public class MulticastService : IMulticastService
     private void QueueNetworkChange()
     {
         if (Interlocked.Exchange(ref _scanQueued, 1) == 0)
-            ThreadPool.QueueUserWorkItem(static service => service.OnNetworkChange(), this, preferLocal: false);
+            ThreadPool.QueueUserWorkItem(static state => ((MulticastService)state!).OnNetworkChange(), this);
     }
 
     private void OnNetworkChange()

@@ -76,7 +76,7 @@ public class PresentationReader
     public DomainName ReadDomainName() => MakeAbsoluteDomainName(ReadToken(ignoreEscape: true));
 
     private DomainName MakeAbsoluteDomainName(ReadOnlySpan<char> name) =>
-        name.EndsWith('.')
+        name.Length > 0 && name[name.Length - 1] == '.'
             // If an absolute name.
             ? new DomainName(name[..^1]) :
             // Then it's a relative name.
@@ -145,7 +145,7 @@ public class PresentationReader
     {
         var token = ReadToken();
         return token.StartsWith("TYPE", StringComparison.Ordinal)
-            ? (DnsType)ushort.Parse(token.AsSpan(4), CultureInfo.InvariantCulture)
+            ? (DnsType)ushort.Parse(token.Substring(4), CultureInfo.InvariantCulture)
             : DnsTypeExtensions.Parse(token);
     }
 
@@ -168,7 +168,7 @@ public class PresentationReader
                 "yyyyMMddHHmmss",
                 CultureInfo.InvariantCulture,
                 DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal)
-            : DateTimeOffset.UnixEpoch.UtcDateTime.AddSeconds(ulong.Parse(token, CultureInfo.InvariantCulture));
+            : DnsTime.UnixEpoch.UtcDateTime.AddSeconds(ulong.Parse(token, CultureInfo.InvariantCulture));
     }
 
     /// <summary>
@@ -285,7 +285,7 @@ public class PresentationReader
             // Is TYPE?
             if (token.StartsWith("TYPE", StringComparison.Ordinal))
             {
-                type = (DnsType)ushort.Parse(token.AsSpan(4), CultureInfo.InvariantCulture);
+                type = (DnsType)ushort.Parse(token.Substring(4), CultureInfo.InvariantCulture);
                 continue;
             }
 
@@ -298,7 +298,7 @@ public class PresentationReader
             // Is CLASS?
             if (token.StartsWith("CLASS", StringComparison.Ordinal))
             {
-                dnsClass = (DnsClass)ushort.Parse(token.AsSpan(5), CultureInfo.InvariantCulture);
+                dnsClass = (DnsClass)ushort.Parse(token.Substring(5), CultureInfo.InvariantCulture);
                 continue;
             }
 

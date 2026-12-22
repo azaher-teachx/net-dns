@@ -1,4 +1,8 @@
-﻿namespace Makaretu.Dns.Resolving;
+﻿#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
+
+namespace Makaretu.Dns.Resolving;
 
 /// <summary>
 ///   A caching name server.
@@ -40,7 +44,11 @@ public class CachedNameServer : NameServer
     /// <seealso cref="Prune"/>
     public CancellationTokenSource PruneContinuously(TimeSpan interval)
     {
+#if NETSTANDARD2_0
+        ExceptionThrowHelpers.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero, nameof(interval));
+#else
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(interval, TimeSpan.Zero);
+#endif
 
         var cts = new CancellationTokenSource();
         _ = PruneContinuouslyAsync(interval, cts.Token);

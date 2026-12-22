@@ -1,6 +1,9 @@
 ﻿using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
+#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
 
 namespace Makaretu.Dns;
 
@@ -89,9 +92,16 @@ public class RecentMessages(TimeProvider timeProvider)
     /// </returns>
     public static UInt128 GetId(ReadOnlySpan<byte> message)
     {
+#if NETSTANDARD2_0
+        Span<byte> hash = stackalloc byte[ShaHash.Sha1HashSizeInBytes];
+        ShaHash.Sha1HashData(message, hash);
+        // The first 128 bits are plenty to tell recent messages apart
+        return BinaryPrimitivesEx.ReadUInt128LittleEndian(hash);
+#else
         Span<byte> hash = stackalloc byte[SHA1.HashSizeInBytes];
         SHA1.HashData(message, hash);
         // The first 128 bits are plenty to tell recent messages apart
         return BinaryPrimitives.ReadUInt128LittleEndian(hash);
+#endif
     }
 }

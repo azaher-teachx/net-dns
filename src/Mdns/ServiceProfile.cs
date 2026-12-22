@@ -55,8 +55,8 @@ public class ServiceProfile
         SharedProfile = sharedProfile;
 
         var simpleServiceName = new DomainName(ServiceName!.ToString()
-            .Replace("._tcp", "", StringComparison.Ordinal)
-            .Replace("._udp", "", StringComparison.Ordinal)
+            .Replace("._tcp", "")
+            .Replace("._udp", "")
             .Trim('_')
             .Replace('_', '-'));
         _hostName = DomainName.Join(InstanceName!, simpleServiceName, Domain);
@@ -113,8 +113,8 @@ public class ServiceProfile
             if (_instanceName != null && _serviceName != null)
             {
                 var simpleServiceName = new DomainName(_serviceName.ToString()
-                    .Replace("._tcp", "", StringComparison.Ordinal)
-                    .Replace("._udp", "", StringComparison.Ordinal)
+                    .Replace("._tcp", "")
+                    .Replace("._udp", "")
                     .Trim('_')
                     .Replace('_', '-'));
                 HostName = DomainName.Join(_instanceName, simpleServiceName, Domain);
@@ -145,8 +145,8 @@ public class ServiceProfile
                 if (_instanceName is null)
                     throw new InvalidOperationException($"{nameof(InstanceName)} cannot be null when {nameof(ServiceName)} has a value.");
                 var simpleServiceName = new DomainName(_serviceName.ToString()
-                    .Replace("._tcp", "", StringComparison.Ordinal)
-                    .Replace("._udp", "", StringComparison.Ordinal)
+                    .Replace("._tcp", "")
+                    .Replace("._udp", "")
                     .Trim('_')
                     .Replace('_', '-'));
                 HostName = DomainName.Join(_instanceName, simpleServiceName, Domain);

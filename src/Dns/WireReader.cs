@@ -1,6 +1,8 @@
 ﻿using System.Net;
-using System.Runtime.InteropServices;
 using System.Text;
+#if NETSTANDARD2_0
+using Makaretu.Dns.Shims;
+#endif
 
 namespace Makaretu.Dns;
 
@@ -176,7 +178,7 @@ public class WireReader
     public DomainName ReadDomainName()
     {
         var labels = ReadLabels();
-        return new DomainName(CollectionsMarshal.AsSpan(labels));
+        return new DomainName(labels.ToArray());
     }
 
     private List<string> ReadLabels()
@@ -355,7 +357,7 @@ public class WireReader
     public DateTime ReadDateTime32()
     {
         var seconds = ReadUInt32();
-        return DateTimeOffset.UnixEpoch.UtcDateTime.AddSeconds(seconds);
+        return DnsTime.UnixEpoch.UtcDateTime.AddSeconds(seconds);
     }
 
     /// <summary>
@@ -371,6 +373,6 @@ public class WireReader
     public DateTime ReadDateTime48()
     {
         var seconds = ReadUInt48();
-        return DateTimeOffset.UnixEpoch.UtcDateTime.AddSeconds(seconds);
+        return DnsTime.UnixEpoch.UtcDateTime.AddSeconds(seconds);
     }
 }

@@ -83,7 +83,11 @@ public static class BaseConvert
             if (arrayIndex != charCount)
                 returnArray[arrayIndex++] = ValueToChar(nextChar);
 
+#if NETSTANDARD2_0
+            return Shims.StringCreate.Create(arrayIndex, (arrayIndex, returnArray), static (span, state) => state.returnArray.AsSpan(0, state.arrayIndex).CopyTo(span));
+#else
             return string.Create(arrayIndex, (arrayIndex, returnArray), static (span, state) => state.returnArray.AsSpan(0, state.arrayIndex).CopyTo(span));
+#endif
         }
         finally
         {

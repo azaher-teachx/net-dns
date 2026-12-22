@@ -23,7 +23,8 @@ public static class IPAddressExtensions
         /// <seealso href="https://en.wikipedia.org/wiki/.arpa"/>
         public string GetArpaName()
         {
-            var bytes = ip.GetAddressBytes().Reverse();
+            // Enumerable.Reverse: MemoryExtensions.Reverse(Span) returns void on downlevel TFMs.
+            var bytes = Enumerable.Reverse(ip.GetAddressBytes());
 
             // check IP6
             if (ip.AddressFamily == AddressFamily.InterNetworkV6)
@@ -39,7 +40,7 @@ public static class IPAddressExtensions
             if (ip.AddressFamily == AddressFamily.InterNetwork)
             {
                 // else IP4
-                return string.Join('.', bytes) + ".in-addr.arpa";
+                return string.Join(".", bytes) + ".in-addr.arpa";
             }
 
             // never happens anyways!?

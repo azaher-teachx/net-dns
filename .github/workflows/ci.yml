@@ -25,9 +25,11 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
+          # SDK 10 compiles C# 14 (extension blocks) and .slnx; runtime 8 runs the net8.0 tests
+          # against the netstandard2.0 libraries.
           dotnet-version: |
+            8.0.x
             10.0.x
-            11.0.x
           cache: true
           cache-dependency-path: '**/packages.lock.json'
 
@@ -38,5 +40,5 @@ jobs:
         run: dotnet build --no-restore
 
       - name: Run Unit Tests
-        # One test module at a time: the net10.0 and net11.0 mDNS tests interfere with each other on the network when run in parallel
+        # One test module at a time: mDNS tests can interfere with each other on the network when run in parallel
         run: dotnet test --no-build --no-restore --verbosity normal --coverage --coverage-output-format cobertura --max-parallel-test-modules 1

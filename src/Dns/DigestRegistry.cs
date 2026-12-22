@@ -19,7 +19,8 @@ public static class DigestRegistry
     ///   The key is the <see cref="DigestType"/>.
     ///   The value is a function that returns a new <see cref="ResourceRecord"/>.
     /// </remarks>
-    public static readonly IReadOnlySet<DigestType> Digests = new HashSet<DigestType> { DigestType.Sha1, DigestType.Sha256, DigestType.Sha384, DigestType.Sha512 };
+    // IReadOnlySet is not available on netstandard2.0; IReadOnlyCollection preserves enumeration for callers.
+    public static readonly IReadOnlyCollection<DigestType> Digests = new HashSet<DigestType> { DigestType.Sha1, DigestType.Sha256, DigestType.Sha384, DigestType.Sha512 };
 
     /// <summary>
     ///   Gets the hash algorithm for the <see cref="SecurityAlgorithm"/>.
@@ -39,10 +40,17 @@ public static class DigestRegistry
     public static byte[] HashData(SecurityAlgorithm algorithm, Stream stream) =>
         SecurityAlgorithmRegistry.GetMetadata(algorithm).HashAlgorithm switch
         {
+#if NETSTANDARD2_0
+            DigestType.Sha1 => Shims.ShaHash.HashStream(SHA1.Create, stream),
+            DigestType.Sha256 => Shims.ShaHash.HashStream(SHA256.Create, stream),
+            DigestType.Sha384 => Shims.ShaHash.HashStream(SHA384.Create, stream),
+            DigestType.Sha512 => Shims.ShaHash.HashStream(SHA512.Create, stream),
+#else
             DigestType.Sha1 => SHA1.HashData(stream),
             DigestType.Sha256 => SHA256.HashData(stream),
             DigestType.Sha384 => SHA384.HashData(stream),
             DigestType.Sha512 => SHA512.HashData(stream),
+#endif
             DigestType.GostR34_11_94 => throw new ArgumentOutOfRangeException(nameof(algorithm), algorithm, "The algorithm is not implemented."),
             _ => throw new ArgumentOutOfRangeException(nameof(algorithm), algorithm, "The algorithm is not implemented.")
         };

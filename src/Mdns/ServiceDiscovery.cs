@@ -301,7 +301,11 @@ public class ServiceDiscovery : IServiceDiscovery
         bool conflict = false;
         Mdns.AnswerReceived += Handler;
 
+#if NETSTANDARD2_0
+        await Task.Delay(Shims.RandomShared.Next(0, 250));
+#else
         await Task.Delay(Random.Shared.Next(0, 250));
+#endif
         await Mdns.SendUnicastQuery(profile.HostName);
         await Task.Delay(250);
         if (!conflict)

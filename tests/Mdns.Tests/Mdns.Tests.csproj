@@ -1,14 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
     
     <PropertyGroup>
-        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-        <!-- Runtime async only exists on .NET 11 -->
-        <Features Condition="'$(TargetFramework)' == 'net11.0'">runtime-async=on</Features>
-        <!-- Not needed to run the tests, and the net10.0 apphost isn't available when building with the .NET 11 SDK in Qodana -->
-        <UseAppHost>false</UseAppHost>
+        <!-- netstandard2.0 is not runnable; exercise the libraries on a current LTS runtime -->
+        <TargetFramework>net8.0</TargetFramework>
         <IsPackable>false</IsPackable>
         <RootNamespace>Makaretu.Mdns</RootNamespace>
-        <LangVersion>latest</LangVersion>
+        <!-- Tests historically omitted nullable; keep that so TreatWarningsAsErrors stays meaningful -->
+        <Nullable>disable</Nullable>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     </PropertyGroup>
     
